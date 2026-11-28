@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "MediaGrabber Pro",
+  "short_name": "MediaGrabber",
+  "version": "1.0.0",
+  "description": "HLS, DASH, MP4 ve ses akışlarını yakalar; kaliteleri listeler; sunucu üzerinden tarayıcının İndirilenler klasörüne indirir. Tamamen Türkçe.",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "sidePanel",
+    "webRequest",
+    "cookies",
+    "downloads",
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "MediaGrabber Pro — Yan Paneli Aç"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

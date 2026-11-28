@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediaGrabber Pro</title>
+  <style>
+    :root {
+      --bg: #0d1420;
+      --panel: #121c2c;
+      --card: #172233;
+      --card-hover: #1b2941;
+      --border: #24334a;
+      --metin: #e3e9f2;
+      --soluk: #8da0bb;
+      --vurgu: #22d3ee;
+      --vurgu-koyu: #0e7490;
+      --basari: #34d399;
+      --tehlike: #f87171;
+      --uyari: #fbbf24;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--metin);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      font-size: 13px;
+    }
+    body { padding: 10px 10px 14px; }
+
+    /* ---------- Üst başlık ---------- */
+    .baslik-satir {
+      display: flex; align-items: center; gap: 10px;
+      padding: 4px 2px 10px;
+    }
+    .logo {
+      width: 34px; height: 34px; border-radius: 9px; flex: none;
+      background: linear-gradient(135deg, #0e7490, #22d3ee);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo svg { width: 18px; height: 18px; }
+    .baslik-metin h1 { font-size: 15px; font-weight: 700; letter-spacing: .2px; }
+    .baslik-metin p { font-size: 11px; color: var(--soluk); }
+
+    /* ---------- Kartlar ---------- */
+    .kart {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .kart-baslik {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 600; color: var(--soluk);
+      text-transform: uppercase; letter-spacing: .5px;
+      margin-bottom: 8px;
+    }
+    .sayi-rozet {
+      background: var(--vurgu-koyu); color: #e6fbff;
+      border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700;
+    }
+
+    /* ---------- Durum çubuğu ---------- */
+    .durum-satir { display: flex; align-items: center; gap: 8px; }
+    .nokta {
+      width: 9px; height: 9px; border-radius: 50%; flex: none;
+      background: var(--tehlike);
+      box-shadow: 0 0 0 0 rgba(248,113,113,.5);
+    }
+    .nokta.tamam { background: var(--basari); box-shadow: 0 0 6px rgba(52,211,153,.6); }
+    .nokta.bekle { background: var(--uyari); box-shadow: 0 0 6px rgba(251,191,36,.6); }
+    .nokta.hata  { background: var(--tehlike); }
+    .durum-metin { font-size: 12.5px; font-weight: 600; flex: 1; }
+    .arac-detay { font-size: 10.5px; color: var(--soluk); margin-top: 6px; line-height: 1.5; }
+    .uyandir-btn {
+      display: none;
+      background: var(--uyari); color: #422f00; border: none; border-radius: 7px;
+      padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .uyandir-btn.goster { display: inline-block; }
+    .api-satir { display: flex; gap: 6px; margin-top: 8px; }
+    .api-satir input {
+      flex: 1; min-width: 0;
+      background: #0d1626; border: 1px solid var(--border); border-radius: 7px;
+      color: var(--metin); padding: 6px 8px; font-size: 11.5px;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    .api-satir input:focus { outline: none; border-color: var(--vurgu); }
+    .kucuk-btn {
+      background: var(--card-hover); color: var(--metin);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .kucuk-btn:hover { border-color: var(--vurgu); color: var(--vurgu); }
+
+    /* ---------- Sekme satırı ---------- */
+    .sekme-satir { display: flex; align-items: center; gap: 8px; }
+    .sekme-bilgi { flex: 1; min-width: 0; }
+    .sekme-bilgi .etiket { font-size: 11px; color: var(--soluk); }
+    .sekme-bilgi .adres {
+      font-size: 12px; font-weight: 600; color: var(--metin);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ---------- Akış listesi ---------- */
+    .temizle-link {
+      background: none; border: none; color: var(--soluk);
+      font-size: 11px; cursor: pointer; text-decoration: underline;
+    }
+    .temizle-link:hover { color: var(--tehlike); }
+    .akis-listesi { display: flex; flex-direction: column; gap: 6px; }
+    .akis {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 8px;
+    }
+    .akis:hover { background: var(--card-hover); }
+    .tur-rozet {
+      flex: none; font-size: 9.5px; font-weight: 800; letter-spacing: .5px;
+      border-radius: 5px; padding: 3px 6px; color: #06121f;
+      background: var(--vurgu);
+    }
+    .tur-rozet.HLS { background: #f472b6; }
+    .tur-rozet.DASH { background: #a78bfa; }
+    .tur-rozet.YT { background: #f87171; }
+    .tur-rozet.SES { background: #fbbf24; }
+    .tur-rozet.DIREKT { background: #34d399; }
+    .tur-rozet.SAYFA { background: #60a5fa; }
+    .akis-bilgi { flex: 1; min-width: 0; }
+    .akis-host { font-size: 12px; font-weight: 700; }
+    .akis-yol {
+      font-size: 10.5px; color: var(--soluk);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    .getir-btn {
+      flex: none;
+      background: var(--vurgu-koyu); color: #e6fbff;
+      border: none; border-radius: 7px; padding: 6px 9px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .getir-btn:hover { filter: brightness(1.2); }
+    .getir-btn[disabled] { opacity: .5; cursor: wait; }
+    .bos-mesaj { font-size: 12px; color: var(--soluk); padding: 6px 2px; line-height: 1.6; }
+
+    /* ---------- Kaliteler ---------- */
+    .kalite-baslik {
+      font-size: 12px; font-weight: 700; color: var(--metin);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 8px;
+    }
+    select#kaliteSecim {
+      width: 100%;
+      background: #0d1626; color: var(--metin);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px; font-size: 12.5px;
+    }
+    select#kaliteSecim:focus { outline: none; border-color: var(--vurgu); }
+    .kalite-eylem { display: flex; gap: 8px; margin-top: 9px; }
+    .ana-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #0e7490, #0891b2);
+      color: #f0feff; border: none; border-radius: 8px;
+      padding: 9px 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .ana-btn:hover { filter: brightness(1.15); }
+    .ana-btn[disabled] { opacity: .55; cursor: wait; }
+    .iptal-btn {
+      display: none;
+      background: #3f1d1d; color: #fca5a5;
+      border: 1px solid #7f1d1d; border-radius: 8px;
+      padding: 9px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .iptal-btn.goster { display: inline-block; }
+
+    /* ---------- İlerleme ---------- */
+    #ilerlemeKart { display: none; }
+    #ilerlemeKart.goster { display: block; }
+    .ilerleme-ust { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--soluk); margin-bottom: 6px; }
+    #ilerlemeYuzde { color: var(--vurgu); font-weight: 800; }
+    .cubuk { height: 9px; background: #0d1626; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .cubuk-ici {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #0e7490, #22d3ee);
+      transition: width .25s ease;
+    }
+    .ilerleme-durum { font-size: 11.5px; color: var(--metin); margin-top: 7px; }
+
+    /* ---------- Alt bilgi / durum satırı ---------- */
+    .durum-cubugu {
+      position: sticky; bottom: 0;
+      background: var(--bg);
+      padding-top: 6px;
+    }
+    #bilgiSatiri {
+      font-size: 11px; color: var(--soluk); line-height: 1.5;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 9px; min-height: 16px;
+    }
+    #bilgiSatiri.hata { color: #fca5a5; border-color: #7f1d1d; }
+    #bilgiSatiri.basari { color: #86efac; border-color: #14532d; }
+    .ipucu { font-size: 10.5px; color: #5b6f8c; margin-top: 8px; line-height: 1.6; }
+
+    .dondurucu {
+      display: inline-block; width: 12px; height: 12px;
+      border: 2px solid rgba(34,211,238,.25); border-top-color: var(--vurgu);
+      border-radius: 50%; animation: don 0.8s linear infinite;
+      vertical-align: -2px; margin-right: 5px;
+    }
+    @keyframes don { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <!-- Üst başlık -->
+  <div class="baslik-satir">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5" stroke="#06121f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5 19h14" stroke="#06121f" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="baslik-metin">
+      <h1>MediaGrabber Pro</h1>
+      <p>Medya Yakalama ve İndirme Sistemi</p>
+    </div>
+  </div>
+
+  <!-- Sunucu durumu -->
+  <div class="kart" id="sunucuKart">
+    <div class="kart-baslik">Sunucu Bağlantısı</div>
+    <div class="durum-satir">
+      <span class="nokta hata" id="durumNokta"></span>
+      <span class="durum-metin" id="durumMetin">Kontrol ediliyor…</span>
+      <button class="uyandir-btn" id="uyandirBtn">Sunucuyu Uyandır</button>
+    </div>
+    <div class="arac-detay" id="aracDetay">—</div>
+    <div class="api-satir">
+      <input type="text" id="apiGiris" spellcheck="false" placeholder="https://run-time-load.onrender.com" />
+      <button class="kucuk-btn" id="kaydetBtn">Kaydet</button>
+    </div>
+  </div>
+
+  <!-- Aktif sekme -->
+  <div class="kart">
+    <div class="kart-baslik">Aktif Sekme</div>
+    <div class="sekme-satir">
+      <div class="sekme-bilgi">
+        <div class="etiket">Sayfa adresi</div>
+        <div class="adres" id="sayfaAdres">—</div>
+      </div>
+      <button class="kucuk-btn" id="sayfaTaraBtn" title="Sayfanın kendisini analiz et (YouTube, X, Bilibili için ideal)">Sayfayı Tara</button>
+    </div>
+  </div>
+
+  <!-- Yakalanan akışlar -->
+  <div class="kart">
+    <div class="kart-baslik">
+      <span>Yakalanan Akışlar <span class="sayi-rozet" id="akisSayisi">0</span></span>
+      <button class="temizle-link" id="temizleBtn">Temizle</button>
+    </div>
+    <div class="akis-listesi" id="akisListesi">
+      <div class="bos-mesaj" id="bosMesaj">Bu sekmede henüz akış yakalanmadı.<br />Medya içeren bir sayfayı açın veya oynatıcıyı başlatın; akışlar burada otomatik listelenir.</div>
+    </div>
+  </div>
+
+  <!-- Kaliteler -->
+  <div class="kart" id="kaliteKart" style="display: none;">
+    <div class="kart-baslik">Kalite Seçimi</div>
+    <div class="kalite-baslik" id="kaliteBaslik">—</div>
+    <select id="kaliteSecim" size="1"></select>
+    <div class="kalite-eylem">
+      <button class="ana-btn" id="indirBtn">İndir</button>
+      <button class="iptal-btn" id="iptalBtn">İptal</button>
+    </div>
+  </div>
+
+  <!-- İlerleme -->
+  <div class="kart" id="ilerlemeKart">
+    <div class="ilerleme-ust">
+      <span id="ilerlemeAsama">Hazırlanıyor…</span>
+      <span id="ilerlemeYuzde">0%</span>
+    </div>
+    <div class="cubuk"><div class="cubuk-ici" id="ilerlemeIc"></div></div>
+    <div class="ilerleme-durum" id="ilerlemeDetay">—</div>
+  </div>
+
+  <!-- Alt bilgi -->
+  <div class="durum-cubugu">
+    <div id="bilgiSatiri" role="status" aria-live="polite">Hazır.</div>
+    <div class="ipucu">
+      Akışlar otomatik indirilmez; önce kaliteleri getirin, sonra indirin.
+      Çok büyük dosyalar tarayıcı belleğinde birleştirilir. Uzantı sunucusu:
+      Render ücretsiz katmanında uyuyabilir; uyanması 30–60 saniye sürebilir.
+    </div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# MediaGrabber Pro — Python bagimliliklari
+# Not: Dockerfile, bu paketleri "pip install --no-cache-dir" ile ayni sekilde
+# kurar; bu dosya yerel gelistirme ve surum takibi icindir.
+# yt-dlp ve curl_cffi bilincli olarak ust sinirsiz birakilmistir: bozuk
+# site ayiklamalarina karsi her zaman guncel surum kurulmalidir.
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+yt-dlp>=2024.12.13
+curl_cffi>=0.7.0
